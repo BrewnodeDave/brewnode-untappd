@@ -106,12 +106,38 @@ function render() {
   const first = all[0].day, last = all[all.length - 1].day;
   const years = [...new Set(all.map(x => +x.date.slice(0, 4)))];
 
-  const chosen = $('period').value;
+  const chosenYear = $('period').value;
   $('period').innerHTML = '<option value="all">All time</option><option value="12m">Last 12 months of data</option>' +
     [...years].reverse().map(y => `<option>${y}</option>`).join('');
-  $('period').value = chosen || 'all';
+  $('period').value = chosenYear || 'all';
   if (!$('period').value) $('period').value = 'all';
+  
   const period = $('period').value;
+  
+  // Update month selector based on selected year
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const chosenMonth = $('month').value;
+  if (period === 'all' || period === '12m') {
+    $('month').innerHTML = '<option value="">All months</option>';
+    $('month').disabled = true;
+  } else {
+    const selectedYear = +period;
+    const availableMonths = new Set();
+    all.filter(x => +x.date.slice(0, 4) === selectedYear).forEach(x => {
+      availableMonths.add(+x.date.slice(5, 7));
+    });
+    const monthOptions = monthNames.map((m, i) => {
+      const monthNum = i + 1;
+      if (availableMonths.has(monthNum)) {
+        return `<option value="${String(monthNum).padStart(2, '0')}">${m}</option>`;
+      }
+      return '';
+    }).filter(o => o).join('');
+    $('month').innerHTML = '<option value="">All months</option>' + monthOptions;
+    $('month').disabled = false;
+    $('month').value = chosenMonth;
+    if (!$('month').value) $('month').value = '';
+  }
 
   let list, days, from, to = last;
   if (period === 'all') {
@@ -124,10 +150,25 @@ function render() {
     list = all.filter(x => x.day >= from);
     days = last - from + 1;
   } else {
-    list = all.filter(x => x.date.startsWith(period));
-    days = daysCovered(+period, first, last);
-    from = Math.max(first, Date.UTC(+period, 0, 1) / DAY);
-    to = from + days - 1;
+    const selectedYear = +period;
+    const selectedMonth = $('month').value;
+    
+    if (selectedMonth) {
+      // Filter by year and month
+      const yearMonth = `${selectedYear}-${selectedMonth}`;
+      list = all.filter(x => x.date.startsWith(yearMonth));
+      from = Math.max(first, Date.UTC(selectedYear, +selectedMonth - 1, 1) / DAY);
+      const nextMonth = +selectedMonth === 12 ? 1 : +selectedMonth + 1;
+      const nextYear = +selectedMonth === 12 ? selectedYear + 1 : selectedYear;
+      to = Math.min(last, Date.UTC(nextYear, nextMonth - 1, 1) / DAY - 1);
+      days = to - from + 1;
+    } else {
+      // Filter by year only
+      list = all.filter(x => x.date.startsWith(period));
+      days = daysCovered(+period, first, last);
+      from = Math.max(first, Date.UTC(+period, 0, 1) / DAY);
+      to = from + days - 1;
+    }
   }
 
   const s = summarise(list, days, cfg.limit);
@@ -244,6 +285,7 @@ for (const id of SETTINGS) {
   });
 }
 $('period').addEventListener('change', render);
+$('month').addEventListener('change', render);
 for (const id of ['file', 'file2']) $(id).addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
 root.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
 root.addEventListener('dragleave', () => $('drop').classList.remove('over'));

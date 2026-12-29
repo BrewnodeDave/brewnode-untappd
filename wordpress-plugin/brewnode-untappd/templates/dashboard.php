@@ -28,6 +28,7 @@ defined( 'ABSPATH' ) || exit;
   <div id="app" hidden>
     <div class="card controls">
       <label>Period<select id="period"></select></label>
+      <label>Month<select id="month"></select></label>
       <label>Can (ml)<input type="number" min="0" id="v-Can" value="440"></label>
       <label>Bottle (ml)<input type="number" min="0" id="v-Bottle" value="330"></label>
       <label>Draft (ml)<input type="number" min="0" id="v-Draft" value="568"></label>

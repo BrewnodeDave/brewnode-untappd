@@ -36,6 +36,7 @@
   .cols div.over { background:var(--warn); }
   .axis { display:flex; justify-content:space-between; }
   #drop { border:2px dashed var(--line); text-align:center; padding:40px 14px; }
+  details { text-align:left; max-width:520px; margin:8px auto; }
   #drop.over { border-color:var(--accent); }
   [hidden] { display:none !important; }
 </style>
@@ -48,6 +49,15 @@
     <p>Drop your Untappd JSON export here, or choose it:</p>
     <input type="file" id="file" accept=".json,application/json">
     <p class="muted">The file is read in your browser only. Nothing is uploaded.</p>
+    <details class="muted">
+      <summary>How do I get my data?</summary>
+      <ol>
+        <li>Sign in to <a href="https://untappd.com/" target="_blank" rel="noopener">untappd.com</a> on the web (not the app).</li>
+        <li>Open your profile, then your account's <strong>Export Data</strong> option (a feature for Untappd Supporters).</li>
+        <li>Choose the <strong>JSON</strong> format and download the file.</li>
+        <li>Drop it here, or choose it above.</li>
+      </ol>
+    </details>
     <p id="error" role="alert" style="color:var(--warn)"></p>
   </div>
 
